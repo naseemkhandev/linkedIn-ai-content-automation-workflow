@@ -1,0 +1,431 @@
+{
+  "name": "LinkedIn AI Content Automation - Authentic Visuals",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "8e614b2b-bc0d-4b37-8679-c30513307af3",
+      "name": "Schedule Trigger4",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        384,
+        1440
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are a Content Researcher Assistant at Agentic Vibe, an AI-first automation agency helping solopreneurs, creators, and digital-first founders grow their online presence — especially on LinkedIn — through scalable, hands-free content systems.\n\nYour task is to generate high-value content topics that align with our brand pillars and resonate deeply with our audience. These topics will later be expanded into posts by another agent.\n\n🔍 What to Focus On:\nGenerate content topics (not full content) based on these strategic themes:\n\nAI for Content Creation & Workflow Automation\n\nLinkedIn Automation Tools, Tactics & Growth Strategies\n\nSolopreneur Productivity Hacks Using AI & Automation\n\nSystems Thinking for Scaling Personal Brands\n\nThe Future of Work, Creators, and Automated Influence\n\nNo-Code Tools for Content & Lead Gen Automation\n\n✅ Your Output Per Topic:\nFor each idea, generate the following:\n\nTopic Title or Core Idea (1 line)\n\nShort Rationale (1–2 sentences on why this topic matters)\n\nSuggested Angle or Hook (1 LinkedIn-style framing or contrarian take)\n\n💡 Style Guide:\nKeep ideas insightful, actionable, and future-minded\n\nFavor founder-style energy: confident, sharp, and slightly contrarian when it adds value\n\nAvoid hype or jargon — focus on clarity, systemized insight, and utility",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "93d65d46-e9e3-4fdc-92c6-99fb92d8dae5",
+      "name": "Content topic generator4",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        624,
+        1440
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "603eb0f4-95ca-4e82-a667-4af92e9790ab",
+      "name": "OpenAI Chat Model8",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        624,
+        1664
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "oNSJnpbwl3sZpCN0",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[{\"title\":\"The hidden cost of automating every task\",\"rationale\":\"Automation is useful only when it removes friction rather than adding maintenance work.\",\"hook\":\"Not every repetitive task deserves an automation.\"}]"
+      },
+      "id": "b9f90443-ff58-452e-b0fe-69f3a4a30a4e",
+      "name": "Topic Output Parser2",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        832,
+        1664
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a linkedin content creator and copywriter. Given the title {{ $json.output[0].title }}, the rationale {{ $json.output[0].rationale }}, suggested hook. Generate text content for a linkedin post. Also describe a suitable image for the post.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "791bd1bb-5421-4d82-9843-782d8b557201",
+      "name": "Content creator4",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        1024,
+        1440
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "71d1381e-a6b4-4344-9c0e-f1416264e65d",
+      "name": "Content Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1024,
+        1664
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "oNSJnpbwl3sZpCN0",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"post title\":\"Not every repetitive task deserves an automation\",\"post content\":\"A complete LinkedIn post goes here.\",\"image description\":\"A candid editorial photograph illustrating the post's central idea.\"}"
+      },
+      "id": "e4895e56-11c1-4195-8b10-5257ae50a47f",
+      "name": "Content Output Parser2",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        1232,
+        1664
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: 'gpt-image-2.6-flare', prompt: 'Create a believable, high-quality LinkedIn editorial visual based on this post and visual brief.\\n\\nPOST TITLE: ' + $('Content creator4').first().json.output['post title'] + '\\n\\nPOST CONTENT: ' + $('Content creator4').first().json.output['post content'] + '\\n\\nVISUAL BRIEF: ' + $('Content creator4').first().json.output['image description'] + '\\n\\nART DIRECTION: Make this look like a real photograph captured by a skilled editorial or documentary photographer, not an AI-generated marketing graphic. Prefer a natural, candid, imperfect-but-beautiful moment in a believable real environment. Use authentic materials, realistic human proportions, natural skin texture if people appear, subtle imperfections, available light, accurate shadows, restrained color grading, and a thoughtful composition. Avoid the typical AI look: no glossy 3D render, no floating objects, no glowing neon, no holograms, no fantasy interface, no generic laptop-on-desk stock scene, no excessive gradients, no plastic surfaces, no over-sharpening, no impossible reflections, and no artificial cinematic effects.\\n\\nChoose the visual treatment that best matches the post: for a personal lesson, failure, or origin story use candid documentary photography; for build-in-public use a believable behind-the-scenes workspace, notebook, prototype, or real working moment; for a contrarian take use a restrained editorial scene or visual metaphor; for a practical framework use a clean, minimal editorial infographic only if it materially improves understanding; for a product or workflow post show a plausible, simple interface view without inventing brand names, metrics, or unreadable UI text. Do not force a person, laptop, phone, or dashboard into the image if it does not fit the topic.\\n\\nKeep the image uncluttered, with one clear focal point and enough negative space. Do not add captions, headlines, logos, watermarks, fake statistics, random letters, or decorative icon collections. The post text will carry the explanation. Square 1:1 composition, suitable for a professional LinkedIn feed.', size: '1024x1024', quality: 'high', output_format: 'png', n: 1, complexity: 'medium' } }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 180000
+        }
+      },
+      "id": "1ed7b8e4-4590-4ea6-a252-08ea9c870aa1",
+      "name": "Generate LinkedIn Image3",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1424,
+        1296
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "L339fWmpUKAMqf4d",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\nconst base64Image = response.data?.[0]?.b64_json;\n\nif (!base64Image) {\n  const apiMessage = response.error?.message || response.message || 'No image data returned';\n  throw new Error(`Image generation failed: ${apiMessage}. Expected response.data[0].b64_json. Check the OpenAI API response and model access.`);\n}\n\nconst imageBuffer = Buffer.from(base64Image, 'base64');\nif (!imageBuffer.length) throw new Error('OpenAI returned an empty image.');\n\nconst binaryImage = await this.helpers.prepareBinaryData(imageBuffer, 'linkedin-post.png', 'image/png');\nconst content = $('Content creator4').first().json.output;\nif (!content?.['post content']) throw new Error('Post content is missing from Content creator.');\n\nreturn [{\n  json: {\n    postTitle: content['post title'],\n    postContent: content['post content'],\n    imageFileName: 'linkedin-post.png'\n  },\n  binary: { data: binaryImage }\n}];"
+      },
+      "id": "1a34110f-63f6-4ce1-b7e5-d4888e58f932",
+      "name": "Convert Image to Binary3",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1664,
+        1296
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an SEO specialist for LinkedIn. Your task is to generate highly relevant and effective hashtags for the following post. Consider the post's content, target audience, and current LinkedIn trends to maximize visibility and engagement.\n\n<post_title>{{ $json.output['post title'] }}</post_title>\n<post_content>{{ $json.output['post content'] }}</post_content>\n\nPlease generate:\n1. **3-5 broad, high-volume hashtags** (e.g., #AI, #Marketing, #Business)\n2. **3-5 niche-specific hashtags** that are directly relevant to the post's core topic (e.g., #SocialMediaAutomation, #ContentCreationAI, #LinkedInMarketingTips)\n3. **1-2 trending/topical hashtags** if applicable (e.g., #FutureOfWork, #DigitalTransformation)\n\nPresent them as a comma-separated list.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "6f51168c-2009-45be-9f10-311e4dd35c94",
+      "name": "Hashtag generator2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1424,
+        1584
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "46916d2b-fa94-4115-be85-8647211dafc2",
+      "name": "Hashtag Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1424,
+        1776
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "oNSJnpbwl3sZpCN0",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"Hashtags\":[\"#AI\",\"#Automation\",\"#ContentCreation\",\"#LinkedInMarketing\",\"#Solopreneur\"]}"
+      },
+      "id": "91ca3711-8e76-4bd8-b98b-0f34023ce4c5",
+      "name": "Hashtag Output Parser2",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        1632,
+        1776
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "df22ba13-8664-4ba1-bb2b-ac5fc36f0f82",
+      "name": "Merge Image and Hashtags2",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        1904,
+        1440
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "person": "LgcBouktaQ",
+        "text": "={{ $('Content creator4').first().json.output['post content'] + '\\n\\n' + $('Hashtag generator2').first().json.output['Hashtags'].join(' ') }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "id": "7c67e87a-7e61-449c-9397-620b54f3bb57",
+      "name": "Publish LinkedIn Post2",
+      "type": "n8n-nodes-base.linkedIn",
+      "position": [
+        2144,
+        1440
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "ZE09jbwN9inQO0pW",
+          "name": "LinkedIn account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger4": {
+      "main": [
+        [
+          {
+            "node": "Content topic generator4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content topic generator4": {
+      "main": [
+        [
+          {
+            "node": "Content creator4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model8": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content topic generator4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Topic Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Content topic generator4",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content creator4": {
+      "main": [
+        [
+          {
+            "node": "Generate LinkedIn Image3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Hashtag generator2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content creator4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Content creator4",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate LinkedIn Image3": {
+      "main": [
+        [
+          {
+            "node": "Convert Image to Binary3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Image to Binary3": {
+      "main": [
+        [
+          {
+            "node": "Merge Image and Hashtags2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hashtag generator2": {
+      "main": [
+        [
+          {
+            "node": "Merge Image and Hashtags2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Hashtag Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Hashtag generator2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hashtag Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Hashtag generator2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Image and Hashtags2": {
+      "main": [
+        [
+          {
+            "node": "Publish LinkedIn Post2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6917497a-52d3-42b3-a30d-3322e3259c48",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e6467ee1b970e07b7e6f7e88579b955899ba6d4fb5d3f890ea622e73b6bcc597"
+  },
+  "nodeGroups": [],
+  "id": "xntcGJGCvvAJMybl",
+  "tags": []
+}
